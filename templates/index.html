@@ -1,1 +1,130 @@
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            padding: 60px 15px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 450px;
+            height: fit-content;
+            box-shadow: 0 4px 20px #0001;
+        }
+        h1 { text-align: center; }
+        input {
+            padding: 12px;
+            width: 65%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        ul { padding: 0; }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .done span {
+            text-decoration: line-through;
+            color: gray;
+        }
+        .delete { background: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Moja lista zadań</h1>
+        <input id="task" placeholder="Wpisz zadanie">
+        <button onclick="addTask()">Dodaj</button>
+        <p id="counter"></p>
+        <ul id="tasks"></ul>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function addTask() {
+            const input = document.getElementById("task");
+            if (!input.value.trim()) return;
+
+            tasks.push({
+                text: input.value.trim(),
+                done: false
+            });
+
+            input.value = "";
+            saveTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("tasks");
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+                const span = document.createElement("span");
+                span.textContent = task.text;
+
+                if (task.done) li.classList.add("done");
+
+                li.onclick = () => {
+                    task.done = !task.done;
+                    saveTasks();
+                };
+
+                const button = document.createElement("button");
+                button.textContent = "Usuń";
+                button.className = "delete";
+
+                button.onclick = (event) => {
+                    event.stopPropagation();
+                    tasks.splice(index, 1);
+                    saveTasks();
+                };
+
+                li.append(span, button);
+                list.appendChild(li);
+            });
+
+            document.getElementById("counter").textContent =
+                "Pozostałe zadania: " +
+                tasks.filter(t => !t.done).length;
+        }
+
+        document.getElementById("task").addEventListener("keydown", e => {
+            if (e.key === "Enter") addTask();
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>
+
